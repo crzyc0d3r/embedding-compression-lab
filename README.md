@@ -1,4 +1,4 @@
-# Embedding Compression Lab
+# Comparing embedding compression methods
 
 Five embedding-compression techniques implemented from scratch and benchmarked on
 one synthetic corpus: PCA reduction, Matryoshka-style truncation, int8 scalar
@@ -19,31 +19,20 @@ the compressed stage missed — which the benchmark makes visible.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    C[data.py<br/>synthetic corpus + queries] --> X[exact float32 top-k<br/>ground truth]
-    C --> P[pca_reduction]
-    C --> M[mrl_truncation]
-    C --> S[scalar_quantization]
-    C --> B[binary_quantization]
-    C --> Q[product_quantization]
-    P & M & S & B & Q --> F[over-fetched candidates]
-    F --> R[rescoring.py<br/>full-precision rerank]
-    X & F & R --> E[compare.py<br/>bytes/vec + recall@10]
-```
+![Comparing embedding compression methods workflow from data.py to compare.py](docs/architecture.svg)
 
 ## Code map
 
 | File | Responsibility |
 | --- | --- |
-| `lab/data.py` | Clustered unit-norm synthetic embeddings, exact top-k ground truth, recall@k metric |
-| `lab/pca_reduction.py` | Fit PCA on the corpus, project docs and queries with the same transform |
-| `lab/mrl_truncation.py` | Truncate to leading dimensions + renormalize (the Matryoshka inference-time mechanic) |
-| `lab/scalar_quantization.py` | Per-dimension scale/offset float32→uint8 encode/decode (4x payload reduction) |
-| `lab/binary_quantization.py` | Sign-bit packing (32x) and XOR + popcount Hamming search |
-| `lab/product_quantization.py` | Per-subspace k-means codebooks, uint8 codes, ADC lookup-table search |
-| `lab/rescoring.py` | Two-stage retrieval: rescore over-fetched candidates in full precision |
-| `compare.py` | Runs everything on one corpus and prints bytes/vector, recall@10, rescored recall |
+| [`lab/data.py`](lab/data.py) | Clustered unit-norm synthetic embeddings, exact top-k ground truth, recall@k metric |
+| [`lab/pca_reduction.py`](lab/pca_reduction.py) | Fit PCA on the corpus, project docs and queries with the same transform |
+| [`lab/mrl_truncation.py`](lab/mrl_truncation.py) | Truncate to leading dimensions + renormalize (the Matryoshka inference-time mechanic) |
+| [`lab/scalar_quantization.py`](lab/scalar_quantization.py) | Per-dimension scale/offset float32→uint8 encode/decode (4x payload reduction) |
+| [`lab/binary_quantization.py`](lab/binary_quantization.py) | Sign-bit packing (32x) and XOR + popcount Hamming search |
+| [`lab/product_quantization.py`](lab/product_quantization.py) | Per-subspace k-means codebooks, uint8 codes, ADC lookup-table search |
+| [`lab/rescoring.py`](lab/rescoring.py) | Two-stage retrieval: rescore over-fetched candidates in full precision |
+| [`compare.py`](compare.py) | Runs everything on one corpus and prints bytes/vector, recall@10, rescored recall |
 
 ## Sample results
 
